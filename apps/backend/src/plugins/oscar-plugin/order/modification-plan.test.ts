@@ -20,6 +20,15 @@ test('COD, unpaid, total goes up: raise the COD authorization, back to PaymentAu
   assert.deepEqual(plan, { returnState: 'PaymentAuthorized', codPaymentId: '10', codAmountToSet: 620000 });
 });
 
+test('COD with a refund from an earlier decrease, total goes up: the authorization also covers that refund', () => {
+  // Order 3 000 DA after an earlier modification removed 2 400 DA: the COD payment is still 5 400 DA with a
+  // 2 400 DA settled refund. Vendure counts amount minus settled refunds, so to cover the new 5 400 DA total
+  // the authorization must be 7 800 DA (7 800 − 2 400 = 5 400).
+  const codWithRefund = { ...cod, amount: 540000, settledRefundTotal: 240000 };
+  const plan = planModification({ fromState: 'PaymentAuthorized', delta: 240000, newTotal: 540000, payments: [codWithRefund] });
+  assert.deepEqual(plan, { returnState: 'PaymentAuthorized', codPaymentId: '10', codAmountToSet: 780000 });
+});
+
 test('COD, unpaid, total goes down: Vendure needs a refund target, use the COD payment', () => {
   const plan = planModification({ fromState: 'PaymentAuthorized', delta: -100000, newTotal: 400000, payments: [cod] });
   assert.deepEqual(plan, { returnState: 'PaymentAuthorized', refundPaymentId: '10' });

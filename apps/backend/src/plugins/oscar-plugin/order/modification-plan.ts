@@ -14,6 +14,8 @@ export interface PaymentLike {
   method: string;
   state: string;
   amount: number;
+  /** Sum of this payment's Settled refunds (e.g. from an earlier price decrease). */
+  settledRefundTotal?: number;
 }
 
 export interface ModificationPlan {
@@ -54,7 +56,11 @@ export function planModification(args: {
   // PaymentAuthorized — typically cash on delivery, nothing collected yet.
   const cod = payments.find(p => p.method === COD_METHOD && p.state === 'Authorized');
   if (delta > 0) {
-    if (cod) return { returnState: 'PaymentAuthorized', codPaymentId: cod.id, codAmountToSet: newTotal };
+    // Vendure counts a payment as covering its amount minus its settled refunds, and an earlier decrease left
+    // a refund on the COD payment: add it back so the order total is covered again.
+    if (cod) {
+      return { returnState: 'PaymentAuthorized', codPaymentId: cod.id, codAmountToSet: newTotal + (cod.settledRefundTotal ?? 0) };
+    }
     return { returnState: 'ArrangingAdditionalPayment' };
   }
   if (delta < 0) {

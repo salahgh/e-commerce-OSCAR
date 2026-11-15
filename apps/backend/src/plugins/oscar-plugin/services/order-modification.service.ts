@@ -83,6 +83,9 @@ export class OrderModificationService {
         method: p.method,
         state: p.state,
         amount: p.amount,
+        settledRefundTotal: (p.refunds ?? [])
+          .filter(r => r.state === 'Settled')
+          .reduce((sum, r) => sum + Math.abs(r.total), 0),
       })),
     });
 
@@ -125,7 +128,9 @@ export class OrderModificationService {
           await this.orderService.addNoteToOrder(txCtx, {
             id: order.id,
             isPublic: false,
-            note: `Montant à encaisser à la livraison mis à jour : ${(plan.codAmountToSet / 100).toFixed(2)} DA (commande modifiée)`,
+            // What the courier collects is the new total, not the raw authorization (which may include
+            // refunds already given back, see planModification).
+            note: `Montant à encaisser à la livraison mis à jour : ${(newTotal / 100).toFixed(2)} DA (commande modifiée)`,
           });
         }
 
