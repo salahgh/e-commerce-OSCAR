@@ -20,6 +20,12 @@ import { RelatedOrdersService } from './services/related-orders.service';
 import { PhoneSearchService } from './services/phone-search.service';
 import { OrderReturnsService } from './services/order-returns.service';
 import { OrderReturnsAdminResolver } from './api/order-returns.resolver';
+import { SpamFlagService } from './services/spam-flag.service';
+import {
+  SpamFlagAdminResolver,
+  SpamFlagCustomerFieldResolver,
+  SpamFlagOrderFieldResolver,
+} from './api/spam-flag.resolver';
 import { HealthController } from './api/health.controller';
 import { adminApiExtensions, shopApiExtensions } from './api/api-extensions';
 
@@ -46,6 +52,7 @@ import { adminApiExtensions, shopApiExtensions } from './api/api-extensions';
     RelatedOrdersService,
     PhoneSearchService,
     OrderReturnsService,
+    SpamFlagService,
   ],
   entities: [WilayaShipping, WilayaCommune],
   controllers: [HealthController],
@@ -57,6 +64,9 @@ import { adminApiExtensions, shopApiExtensions } from './api/api-extensions';
       RelatedOrdersOrderFieldResolver,
       PhoneSearchAdminResolver,
       OrderReturnsAdminResolver,
+      SpamFlagAdminResolver,
+      SpamFlagOrderFieldResolver,
+      SpamFlagCustomerFieldResolver,
     ],
   },
   shopApiExtensions: {

@@ -520,6 +520,31 @@ export const adminApiExtensions = gql`
     phoneSearch(phone: String!): PhoneSearchResult!
   }
 
+  # ==================== SPAM FLAG ====================
+
+  "An order from the same phone number cancelled or refused for a customer-side reason."
+  type SpamCancellation {
+    id: ID!
+    code: String!
+    cancelledAt: DateTime!
+    reason: String!
+  }
+
+  extend type Order {
+    "Orders from this order's phone number cancelled or refused for a customer-side reason (this one included), or 0 below the spam threshold (2)."
+    spamCancellationCount: Int!
+  }
+
+  extend type Customer {
+    "Same as Order.spamCancellationCount, for the customer's own phone number."
+    spamCancellationCount: Int!
+  }
+
+  extend type Query {
+    "The orders behind Order.spamCancellationCount, newest first. Empty below the spam threshold."
+    spamCancellations(orderId: ID!): [SpamCancellation!]!
+  }
+
   # ==================== RETURNS ====================
 
   type ReturnReason {
