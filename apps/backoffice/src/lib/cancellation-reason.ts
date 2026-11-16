@@ -26,6 +26,8 @@ export function cancellationReason(
  * Reasons staff pick from when cancelling. Free text used to be optional and
  * came back as dozens of spellings of "pas dispo"; a fixed list makes the
  * reports countable. The stored reason is the label, plus details when given.
+ * The backend "Spam ?" flag (apps/backend/src/plugins/oscar-plugin/order/spam-flag.ts)
+ * counts three of these labels: renaming one needs the same change there.
  */
 export const CANCELLATION_REASONS = [
   'Article ou taille non disponible',
