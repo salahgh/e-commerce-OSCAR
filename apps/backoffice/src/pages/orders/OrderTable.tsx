@@ -4,6 +4,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, Home, Building2 } from 'lucide-react';
 import type { ResultOf } from '@graphql-typed-document-node/core';
 import type { AdminOrdersDocument } from '../../graphql/generated/graphql';
 import { cn, formatPrice, formatDateTime } from '../../lib/utils';
+import { spamFlagTooltip } from '../../lib/spam-flag';
 import { orderStateMeta, type OrderSortKey, type SortDir, type StateTone } from './order-list-params';
 
 export type OrderRow = ResultOf<typeof AdminOrdersDocument>['orders']['items'][number];
@@ -121,6 +122,14 @@ export const OrderTable: React.FC<Props> = ({ orders, sort, dir, onSort, loading
                       className="ml-2 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-amber-400"
                     >
                       Doublon ? +{order.relatedOrderCount}
+                    </span>
+                  )}
+                  {order.spamCancellationCount > 0 && (
+                    <span
+                      title={spamFlagTooltip(order.spamCancellationCount)}
+                      className="ml-2 rounded bg-destructive/15 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-destructive"
+                    >
+                      Spam ? {order.spamCancellationCount}
                     </span>
                   )}
                   <div className="text-xs text-muted-foreground">

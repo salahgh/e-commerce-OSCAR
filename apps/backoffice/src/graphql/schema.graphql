@@ -177,6 +177,11 @@ type Query {
   text is not a phone number (letters or fewer than 4 digits). At most 500 ids each.
   """
   phoneSearch(phone: String!): PhoneSearchResult!
+
+  """
+  The orders behind Order.spamCancellationCount, newest first. Empty below the spam threshold.
+  """
+  spamCancellations(orderId: ID!): [SpamCancellation!]!
   returnReasons: [ReturnReason!]!
 
   """
@@ -1094,6 +1099,11 @@ type Customer implements Node {
   addresses: [Address!]
   orders(options: OrderListOptions): OrderList!
   user: User
+
+  """
+  Same as Order.spamCancellationCount, for the customer's own phone number.
+  """
+  spamCancellationCount: Int!
   customFields: CustomerCustomFields
 }
 
@@ -1153,6 +1163,7 @@ input CustomerFilterParameter {
   lastName: StringOperators
   phoneNumber: StringOperators
   emailAddress: StringOperators
+  spamCancellationCount: NumberOperators
   _and: [CustomerFilterParameter!]
   _or: [CustomerFilterParameter!]
   wilaya: StringOperators
@@ -1548,6 +1559,11 @@ type Order implements Node {
   Number of other orders from the same phone number placed within 24 hours (possible duplicates).
   """
   relatedOrderCount: Int!
+
+  """
+  Orders from this order's phone number cancelled or refused for a customer-side reason (this one included), or 0 below the spam threshold (2).
+  """
+  spamCancellationCount: Int!
   customFields: OrderCustomFields
 }
 
@@ -1621,6 +1637,7 @@ input OrderFilterParameter {
   total: NumberOperators
   totalWithTax: NumberOperators
   relatedOrderCount: NumberOperators
+  spamCancellationCount: NumberOperators
   _and: [OrderFilterParameter!]
   _or: [OrderFilterParameter!]
   customerNotes: StringOperators
@@ -1648,6 +1665,7 @@ input OrderSortParameter {
   total: SortOrder
   totalWithTax: SortOrder
   relatedOrderCount: SortOrder
+  spamCancellationCount: SortOrder
   customerNotes: SortOrder
   adminNotes: SortOrder
   trackingNumber: SortOrder
@@ -6270,6 +6288,16 @@ type PhoneSearchResult {
   customerIds: [ID!]!
 }
 
+"""
+An order from the same phone number cancelled or refused for a customer-side reason.
+"""
+type SpamCancellation {
+  id: ID!
+  code: String!
+  cancelledAt: DateTime!
+  reason: String!
+}
+
 type ReturnReason {
   code: String!
   label: String!
@@ -6539,6 +6567,7 @@ input CustomerSortParameter {
   lastName: SortOrder
   phoneNumber: SortOrder
   emailAddress: SortOrder
+  spamCancellationCount: SortOrder
   wilaya: SortOrder
   city: SortOrder
   adminNotes: SortOrder

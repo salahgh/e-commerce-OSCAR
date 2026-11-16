@@ -47,6 +47,7 @@ import {
 import { RefundDialog, ManualPaymentDialog } from './OrderActionDialogs';
 import { ModifyOrderDialog } from './ModifyOrderDialog';
 import { RelatedOrdersBanner } from './RelatedOrdersBanner';
+import { SpamCancellationsBanner } from './SpamCancellationsBanner';
 import { ReturnDialog } from './ReturnDialog';
 import { FulfillmentDialog } from './FulfillmentDialog';
 import { orderListReturnPath } from './useOrderListParams';
@@ -720,6 +721,8 @@ export const OrderDetail: React.FC = () => {
           statusLabel={(state) => ORDER_STATUS[state]?.label ?? state}
           onMerged={() => refetch()}
         />
+
+        <SpamCancellationsBanner orderId={order.id} />
 
         {/* Order Progress */}
         {order.state !== 'Cancelled' && (

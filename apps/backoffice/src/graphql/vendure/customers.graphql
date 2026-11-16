@@ -40,6 +40,8 @@ query AdminCustomer($id: ID!) {
     lastName
     emailAddress
     phoneNumber
+    # Repeat cancellations from this phone (Oscar plugin), 0 below the spam threshold
+    spamCancellationCount
     user {
       id
       verified

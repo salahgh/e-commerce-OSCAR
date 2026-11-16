@@ -15,6 +15,8 @@ query AdminOrders($options: OrderListOptions) {
       currencyCode
       # Possible duplicates: other orders from the same phone within 24h (Oscar plugin)
       relatedOrderCount
+      # Repeat cancellations from the same phone (Oscar plugin), 0 below the spam threshold
+      spamCancellationCount
       customer {
         id
         firstName
@@ -686,6 +688,16 @@ query RelatedOrders($orderId: ID!) {
     orderPlacedAt
     totalWithTax
     itemCount
+  }
+}
+
+# Orders from the same phone cancelled or refused for a customer-side reason (Oscar plugin)
+query SpamCancellations($orderId: ID!) {
+  spamCancellations(orderId: $orderId) {
+    id
+    code
+    cancelledAt
+    reason
   }
 }
 

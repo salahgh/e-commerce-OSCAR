@@ -67,6 +67,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { TextArea } from '../../components/ui/TextArea';
 import { PermissionGate } from '../../components/auth/PermissionGate';
 import { formatDateTime, formatPrice } from '../../lib/utils';
+import { spamFlagTooltip } from '../../lib/spam-flag';
 import { useDeliveryWilayas } from '../../hooks/useDeliveryWilayas';
 
 const ORDER_STATE_CONFIG: Record<
@@ -546,6 +547,12 @@ export const CustomerDetail: React.FC = () => {
                     Client {customerStats.tier.name}
                   </span>
                 </div>
+              )}
+
+              {customer.spamCancellationCount > 0 && (
+                <Badge variant="danger" title={spamFlagTooltip(customer.spamCancellationCount)}>
+                  Spam ? {customer.spamCancellationCount}
+                </Badge>
               )}
             </div>
 
