@@ -69,8 +69,11 @@ These rules live in a pure module `apps/backend/src/plugins/oscar-plugin/order/s
 - `spamCancellations(orderId: ID!): [SpamCancellation!]!` — the counted orders (id, code, date, reason) for the
   order page, empty below the threshold.
 - An order or customer without a usable phone number counts 0. It must never match other phoneless orders.
-- One service does the phone lookup in SQL, reusing the digits-only matching of `PhoneSearchService`, restricted to
-  orders that have an `ORDER_CANCELLATION` history entry so the scan stays small.
+- One service reads all `ORDER_CANCELLATION` entries of the channel in **one query per request** and indexes the
+  counted orders by phone key in JS (`buildSpamIndex`), shared by every row of the order list through Vendure's
+  `RequestContextCacheService`. *(Changed after review: the first version ran one full scan per list row, since no
+  index covers `history_entry.type` or the phone columns.)* If that query fails, the badges are hidden for that
+  request and the error is logged; the order list itself never fails because of the flag.
 
 **Back-office.**
 

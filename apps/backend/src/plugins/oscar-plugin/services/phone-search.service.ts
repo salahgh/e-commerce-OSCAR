@@ -6,7 +6,7 @@ import { phoneSearchCore } from '../order/phone-search';
 const MAX_RESULTS = 500;
 
 /** SQL: digits of a text expression (PostgreSQL). */
-export const digitsOf = (expr: string) => `regexp_replace(coalesce(${expr}, ''), '[^0-9]', '', 'g')`;
+const digitsOf = (expr: string) => `regexp_replace(coalesce(${expr}, ''), '[^0-9]', '', 'g')`;
 
 export interface PhoneSearchResult {
   orderIds: ID[];
