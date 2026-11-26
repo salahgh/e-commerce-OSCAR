@@ -160,6 +160,8 @@ export const ProductEdit: React.FC = () => {
   const channels = channelsData?.channels?.items || [];
 
   const product = data?.product;
+  // Gallery order while a drag is in progress (null = show the saved order)
+  const [dragOrder, setDragOrder] = useState<NonNullable<typeof product>['assets'] | null>(null);
   const allCollections = collectionsData?.collections?.items || [];
   const allOptionGroups = optionGroupsData?.productOptionGroups || [];
 
@@ -412,38 +414,40 @@ export const ProductEdit: React.FC = () => {
   };
 
   // Handle image drag reordering
+  // dragover fires many times a second: reorder on screen only, save once on drag end
+  // (saving on every dragover sent ~20 concurrent updateProduct calls that raced).
   const handleImageDragStart = (index: number) => {
+    setDraggedImageIndex(index);
+    setDragOrder(product?.assets ? [...product.assets] : null);
+  };
+
+  const handleImageDragOver = (e: React.DragEvent, index: number) => {
+    e.preventDefault();
+    if (draggedImageIndex === null || draggedImageIndex === index || !dragOrder) return;
+
+    const assets = [...dragOrder];
+    const [draggedAsset] = assets.splice(draggedImageIndex, 1);
+    assets.splice(index, 0, draggedAsset);
+    setDragOrder(assets);
     setDraggedImageIndex(index);
   };
 
-  const handleImageDragOver = async (e: React.DragEvent, index: number) => {
-    e.preventDefault();
-    if (draggedImageIndex === null || draggedImageIndex === index || !product?.assets) return;
-
-    const assets = [...product.assets];
-    const draggedAsset = assets[draggedImageIndex];
-    assets.splice(draggedImageIndex, 1);
-    assets.splice(index, 0, draggedAsset);
-
-    // Update product with new asset order
-    try {
-      await updateProduct({
-        variables: {
-          input: {
-            id: id!,
-            assetIds: assets.map((a) => a.id),
-          },
-        },
-      });
-      setDraggedImageIndex(index);
-      refetch();
-    } catch (err) {
-      console.error('Reorder error:', err);
-    }
-  };
-
-  const handleImageDragEnd = () => {
+  const handleImageDragEnd = async () => {
+    const newIds = dragOrder?.map((a) => a.id);
+    const oldIds = product?.assets?.map((a) => a.id);
     setDraggedImageIndex(null);
+    if (!newIds || !oldIds || newIds.join() === oldIds.join()) {
+      setDragOrder(null);
+      return;
+    }
+    try {
+      await updateProduct({ variables: { input: { id: id!, assetIds: newIds } } });
+      await refetch();
+    } catch (err: any) {
+      dispatch(addToast({ message: err.message || 'Erreur lors du réordonnancement', type: 'error' }));
+    } finally {
+      setDragOrder(null);
+    }
   };
 
   // Handle saving collection assignments
@@ -786,7 +790,7 @@ export const ProductEdit: React.FC = () => {
 
         {product.assets && product.assets.length > 0 ? (
           <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {product.assets.map((asset, index) => {
+            {(dragOrder ?? product.assets).map((asset, index) => {
               const isFeatured = product.featuredAsset?.id === asset.id;
               return (
                 <div
