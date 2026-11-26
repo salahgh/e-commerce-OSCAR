@@ -57,6 +57,14 @@ interface VariantManagerCreateProps {
   onVariantsChange: (variants: LocalVariant[]) => void;
 }
 
+// Vendure rejects a variant unless it has one option from EVERY group of the product.
+// A variant generated before a group was added lacks that group's option.
+export function missingGroupNames(variant: LocalVariant, groups: LocalOptionGroup[]): string[] {
+  return groups
+    .filter((g) => !g.options.some((o) => variant.optionIds.includes(o.id)))
+    .map((g) => g.name);
+}
+
 // Generate all possible combinations from option groups
 function generateCombinations(
   optionGroups: LocalOptionGroup[]
@@ -769,8 +777,10 @@ export const VariantManagerCreate: React.FC<VariantManagerCreateProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
-                  {pendingVariants.map((variant) => (
-                    <tr key={variant.id} className="hover:bg-accent">
+                  {pendingVariants.map((variant) => {
+                    const missing = missingGroupNames(variant, selectedOptionGroups);
+                    return (
+                    <tr key={variant.id} className={missing.length ? 'bg-red-500/10' : 'hover:bg-accent'}>
                       <td className="px-4 py-3">
                         <Input
                           value={variant.sku}
@@ -780,6 +790,12 @@ export const VariantManagerCreate: React.FC<VariantManagerCreateProps> = ({
                       </td>
                       <td className="px-4 py-3">
                         <span className="text-sm text-foreground">{variant.optionLabels}</span>
+                        {missing.length > 0 && (
+                          <span className="mt-1 flex items-center gap-1 text-xs text-red-500">
+                            <AlertCircle className="h-3 w-3" />
+                            Il manque : {missing.join(', ')} — supprimez cette ligne
+                          </span>
+                        )}
                       </td>
                       <td className="px-4 py-3">
                         <Input
@@ -813,7 +829,8 @@ export const VariantManagerCreate: React.FC<VariantManagerCreateProps> = ({
                         />
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

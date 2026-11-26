@@ -41,7 +41,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { TextArea } from '../../components/ui/TextArea';
 import { Badge } from '../../components/ui/Badge';
-import { VariantManagerCreate } from '../../components/products/VariantManagerCreate';
+import { VariantManagerCreate, missingGroupNames } from '../../components/products/VariantManagerCreate';
 import type { LocalOptionGroup, LocalVariant } from '../../components/products/VariantManagerCreate';
 import { FacetSelector } from '../../components/products/FacetSelector';
 import { AssetPickerModal } from '../../components/ui/AssetPickerModal';
@@ -275,6 +275,17 @@ export const ProductCreate: React.FC = () => {
     // If there are option groups, we need at least one variant
     if (selectedOptionGroups.length > 0 && pendingVariants.length === 0) {
       dispatch(addToast({ message: 'Au moins une variante est requise', type: 'error' }));
+      return;
+    }
+
+    const incomplete = pendingVariants.filter((v) => missingGroupNames(v, selectedOptionGroups).length > 0);
+    if (incomplete.length > 0) {
+      dispatch(
+        addToast({
+          message: `${incomplete.length} variante(s) sans option pour chaque groupe (${incomplete.map((v) => v.sku).join(', ')}) — supprimez-les à l'étape Variantes`,
+          type: 'error',
+        })
+      );
       return;
     }
 
@@ -549,7 +560,10 @@ export const ProductCreate: React.FC = () => {
         // If no option groups, allow to proceed (variants optional for simple products)
         // If option groups exist, need at least one variant
         if (selectedOptionGroups.length === 0) return true;
-        return pendingVariants.length > 0;
+        return (
+          pendingVariants.length > 0 &&
+          pendingVariants.every((v) => missingGroupNames(v, selectedOptionGroups).length === 0)
+        );
       default:
         return true;
     }
