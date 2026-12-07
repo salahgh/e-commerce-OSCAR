@@ -53,9 +53,6 @@
     "title": "Page not found",
     "body": "The content you're looking for doesn't exist or has moved."
   },
-  "TopBar": {
-    "promo": "Enjoy the sale — items from 12,000 DZD"
-  },
   "Layout": {
     "nav": {
       "home": "Home",
@@ -70,8 +67,7 @@
       "wishlistAria": "My wishlist",
       "cartAria": "{count, plural, one {Cart (# item)} other {Cart (# items)}}",
       "searchPlaceholder": "Search OSCAR…",
-      "searchAria": "Search",
-      "promo": "Free shipping on orders over 12,000 DZD"
+      "searchAria": "Search"
     },
     "account": {
       "signIn": "Sign in",

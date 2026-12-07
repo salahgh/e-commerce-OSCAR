@@ -53,9 +53,6 @@
     "title": "Page introuvable",
     "body": "Le contenu que vous cherchez n'existe pas ou a été déplacé."
   },
-  "TopBar": {
-    "promo": "Profitez des soldes — articles à partir de 12 000 DA"
-  },
   "Layout": {
     "nav": {
       "home": "Accueil",
@@ -70,8 +67,7 @@
       "wishlistAria": "Mes favoris",
       "cartAria": "{count, plural, one {Panier (# article)} other {Panier (# articles)}}",
       "searchPlaceholder": "Rechercher sur OSCAR…",
-      "searchAria": "Recherche",
-      "promo": "Livraison gratuite pour les commandes de plus de 12 000 DA"
+      "searchAria": "Recherche"
     },
     "account": {
       "signIn": "Se connecter",

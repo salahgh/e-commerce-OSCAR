@@ -1,6 +1,5 @@
 export { Header } from './Header';
 export { Footer } from './Footer';
-export { TopBar } from './TopBar';
 export { Logo } from './Logo';
 export { MainNav } from './MainNav';
 export { SearchBar } from './SearchBar';
